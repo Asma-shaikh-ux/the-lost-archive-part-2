@@ -1,8 +1,8 @@
 
+
 import * as THREE from "three";
 
 export function createArchiveMap(scene, camera, renderer, controls) {
-
   const mapGroup = new THREE.Group();
 
   const panel = new THREE.Mesh(
@@ -66,7 +66,7 @@ export function createArchiveMap(scene, camera, renderer, controls) {
 
   destinations.forEach((destination, index) => {
     const marker = new THREE.Mesh(
-      new THREE.SphereGeometry(0.105, 24, 24),
+      new THREE.SphereGeometry(0.13, 24, 24),
       new THREE.MeshStandardMaterial({
         color: index === 0 ? 0xffd36a : 0x8b713e,
         emissive: index === 0 ? 0xffb52e : 0x493719,
@@ -83,8 +83,6 @@ export function createArchiveMap(scene, camera, renderer, controls) {
 
   mapGroup.visible = false;
   camera.add(mapGroup);
-
-  // Make the camera and its attached map part of the scene.
   scene.add(camera);
 
   const message = document.createElement("div");
@@ -94,24 +92,30 @@ export function createArchiveMap(scene, camera, renderer, controls) {
     bottom: "35px",
     left: "50%",
     transform: "translateX(-50%)",
-    padding: "12px 22px",
-    background: "rgba(8, 13, 24, 0.95)",
+    padding: "14px 24px",
+    background: "rgba(8, 13, 24, 0.97)",
     border: "1px solid #c49a45",
     color: "#e8d7b0",
     fontFamily: "Georgia, serif",
     textAlign: "center",
-    zIndex: "5",
-    display: "none"
+    zIndex: "20",
+    display: "none",
+    pointerEvents: "none"
   });
 
   document.body.appendChild(message);
 
   const raycaster = new THREE.Raycaster();
-  const center = new THREE.Vector2(0, 0);
 
   function toggleMap() {
     mapGroup.visible = !mapGroup.visible;
     message.style.display = "none";
+
+    if (mapGroup.visible) {
+      controls.unlock();
+    } else {
+      controls.lock();
+    }
   }
 
   window.addEventListener("keydown", (event) => {
@@ -120,10 +124,17 @@ export function createArchiveMap(scene, camera, renderer, controls) {
     }
   });
 
-  renderer.domElement.addEventListener("click", () => {
-    if (!controls.isLocked || !mapGroup.visible) return;
+  renderer.domElement.addEventListener("click", (event) => {
+    if (!mapGroup.visible) return;
 
-    raycaster.setFromCamera(center, camera);
+    const rect = renderer.domElement.getBoundingClientRect();
+
+    const mouse = new THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    );
+
+    raycaster.setFromCamera(mouse, camera);
 
     const hits = raycaster.intersectObjects(markers);
 
@@ -131,7 +142,7 @@ export function createArchiveMap(scene, camera, renderer, controls) {
       const destination = hits[0].object.userData.destination;
 
       message.innerHTML =
-        "<strong>" + destination.name + "</strong><br>" +
+        "<strong>" + destination.name + "</strong><br><br>" +
         destination.description;
 
       message.style.display = "block";
@@ -140,3 +151,4 @@ export function createArchiveMap(scene, camera, renderer, controls) {
 
   return mapGroup;
 }
+
