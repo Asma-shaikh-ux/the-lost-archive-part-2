@@ -5,8 +5,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Lost Archive</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <!-- Three.js library connection -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
+
 <body>
 
   <div id="loading">
@@ -14,7 +26,7 @@
     <p>Preparing the forgotten world...</p>
   </div>
 
-  <div id="instructions">
+  <div id="instructions" style="display: flex;">
     <h1>THE LOST ARCHIVE</h1>
     <p>A forgotten world is waiting to be explored.</p>
     <p>Click anywhere to begin exploring.</p>
@@ -31,3 +43,4 @@
 
 </body>
 </html>
+
