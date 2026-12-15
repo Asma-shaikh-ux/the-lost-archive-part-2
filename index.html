@@ -4,45 +4,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>The Lost Archive</title>
-
   <link rel="stylesheet" href="style.css">
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 </head>
-
 <body>
 
-  <main id="game">
+  <div id="loading">
+    <h1>THE LOST ARCHIVE</h1>
+    <p>Preparing the forgotten world...</p>
+  </div>
 
-    <div id="scene"></div>
+  <div id="instructions">
+    <h1>THE LOST ARCHIVE</h1>
+    <p>A forgotten world is waiting to be explored.</p>
+    <p>Click anywhere to begin exploring.</p>
+    <p>W A S D — Move | Mouse — Look around</p>
+  </div>
 
-    <section id="game-screen">
+  <script type="module" src="main.js"></script>
 
-      <p class="eyebrow">AN EXPLORER'S JOURNAL</p>
-
-      <h1>The Lost Archive</h1>
-
-      <p class="subtitle">
-        Five forgotten records.
-        Countless untold stories.
-        One journey waiting to begin.
-      </p>
-
-      <button id="startButton">
-        Begin Your Journey
-      </button>
-
-      <p class="footer-note">
-        Some discoveries are worth the journey.
-      </p>
-
-    </section>
-
-  </main>
-
-  <script src="sketch.js"></script>
+  <script>
+    window.addEventListener("load", () => {
+      document.getElementById("loading").style.display = "none";
+    });
+  </script>
 
 </body>
 </html>
