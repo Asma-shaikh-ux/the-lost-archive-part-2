@@ -107,16 +107,19 @@ export function createArchiveMap(scene, camera, renderer, controls) {
 
   const raycaster = new THREE.Raycaster();
 
-  function toggleMap() {
-    mapGroup.visible = !mapGroup.visible;
-    message.style.display = "none";
+function toggleMap() {
+  mapGroup.visible = !mapGroup.visible;
+  message.style.display = "none";
 
-    if (mapGroup.visible) {
-      controls.unlock();
-    } else {
-      controls.lock();
-    }
+  const instructions = document.getElementById("instructions");
+
+  if (mapGroup.visible) {
+    controls.unlock();
+    instructions.style.display = "none";
+  } else {
+    controls.lock();
   }
+}
 
   window.addEventListener("keydown", (event) => {
     if (event.code === "KeyM" && !event.repeat) {
