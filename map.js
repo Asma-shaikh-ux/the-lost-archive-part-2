@@ -1,5 +1,4 @@
 
-
 import * as THREE from "three";
 
 export function createArchiveMap(scene, camera, renderer, controls) {
@@ -83,8 +82,10 @@ export function createArchiveMap(scene, camera, renderer, controls) {
   });
 
   mapGroup.visible = false;
-
   camera.add(mapGroup);
+
+  // Make the camera and its attached map part of the scene.
+  scene.add(camera);
 
   const message = document.createElement("div");
 
