@@ -1,8 +1,11 @@
 
+
 import * as THREE from "three";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+import { createArchiveMap } from "./map.js";
 
 let scene, camera, renderer, controls, clock;
+let archiveMap;
 
 const movement = {
   forward: false,
@@ -14,10 +17,13 @@ const movement = {
 const speed = 5;
 
 function createWorld() {
+
+  // CREATE THE WORLD
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x080d18);
   scene.fog = new THREE.Fog(0x080d18, 12, 45);
 
+  // CAMERA
   camera = new THREE.PerspectiveCamera(
     75,
     window.innerWidth / window.innerHeight,
@@ -27,7 +33,10 @@ function createWorld() {
 
   camera.position.set(0, 2, 8);
 
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  // RENDERER
+  renderer = new THREE.WebGLRenderer({
+    antialias: true
+  });
 
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -42,8 +51,11 @@ function createWorld() {
 
   document.body.appendChild(renderer.domElement);
 
-  // First-person controls
-  controls = new PointerLockControls(camera, renderer.domElement);
+  // FIRST PERSON CONTROLS
+  controls = new PointerLockControls(
+    camera,
+    renderer.domElement
+  );
 
   const instructions = document.getElementById("instructions");
   const loading = document.getElementById("loading");
@@ -60,16 +72,25 @@ function createWorld() {
     instructions.style.display = "flex";
   });
 
-  // Lighting
-  const ambientLight = new THREE.AmbientLight(0x9aabc9, 1.2);
+  // LIGHTING
+  const ambientLight = new THREE.AmbientLight(
+    0x9aabc9,
+    1.2
+  );
+
   scene.add(ambientLight);
 
-  const candleLight = new THREE.PointLight(0xffc477, 45, 20);
+  const candleLight = new THREE.PointLight(
+    0xffc477,
+    45,
+    20
+  );
+
   candleLight.position.set(0, 4, 0);
   candleLight.castShadow = true;
   scene.add(candleLight);
 
-  // Floor
+  // FLOOR
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(40, 40),
     new THREE.MeshStandardMaterial({
@@ -82,7 +103,7 @@ function createWorld() {
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // Back wall
+  // BACK WALL
   const wall = new THREE.Mesh(
     new THREE.BoxGeometry(40, 10, 0.5),
     new THREE.MeshStandardMaterial({
@@ -95,12 +116,12 @@ function createWorld() {
   wall.receiveShadow = true;
   scene.add(wall);
 
-  // Bookshelves
+  // BOOKSHELVES
   for (let x = -8; x <= 8; x += 4) {
     createBookshelf(x, -10);
   }
 
-  // Golden floating marker
+  // FLOATING GOLDEN MARKER
   const marker = new THREE.Mesh(
     new THREE.TorusGeometry(1, 0.04, 12, 64),
     new THREE.MeshStandardMaterial({
@@ -114,6 +135,15 @@ function createWorld() {
   marker.name = "goldenMarker";
   scene.add(marker);
 
+  // CREATE THE FLOATING WORLD MAP
+  archiveMap = createArchiveMap(
+    scene,
+    camera,
+    renderer,
+    controls
+  );
+
+  // CLOCK
   clock = new THREE.Clock();
 
   loading.style.display = "none";
@@ -122,7 +152,10 @@ function createWorld() {
   animate();
 }
 
+
+// CREATE BOOKSHELVES
 function createBookshelf(x, z) {
+
   const shelf = new THREE.Group();
 
   const woodMaterial = new THREE.MeshStandardMaterial({
@@ -148,7 +181,9 @@ function createBookshelf(x, z) {
   ];
 
   for (let row = 0; row < 4; row++) {
+
     for (let book = 0; book < 5; book++) {
+
       const bookMesh = new THREE.Mesh(
         new THREE.BoxGeometry(0.3, 0.75, 0.45),
         new THREE.MeshStandardMaterial({
@@ -170,9 +205,12 @@ function createBookshelf(x, z) {
   scene.add(shelf);
 }
 
-// Keyboard movement
+
+// KEYBOARD MOVEMENT
 function handleKeyDown(event) {
+
   switch (event.code) {
+
     case "KeyW":
     case "ArrowUp":
       movement.forward = true;
@@ -195,8 +233,11 @@ function handleKeyDown(event) {
   }
 }
 
+
 function handleKeyUp(event) {
+
   switch (event.code) {
+
     case "KeyW":
     case "ArrowUp":
       movement.forward = false;
@@ -219,29 +260,46 @@ function handleKeyUp(event) {
   }
 }
 
+
 document.addEventListener("keydown", handleKeyDown);
 document.addEventListener("keyup", handleKeyUp);
 
+
+// MAIN GAME LOOP
 function animate() {
+
   requestAnimationFrame(animate);
 
   const delta = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
 
+  // PLAYER MOVEMENT
   if (controls.isLocked) {
+
     const direction = new THREE.Vector3();
 
-    direction.z = Number(movement.backward) - Number(movement.forward);
-    direction.x = Number(movement.right) - Number(movement.left);
+    direction.z =
+      Number(movement.backward) -
+      Number(movement.forward);
+
+    direction.x =
+      Number(movement.right) -
+      Number(movement.left);
 
     if (direction.lengthSq() > 0) {
+
       direction.normalize();
 
-      controls.moveForward(direction.z * speed * delta);
-      controls.moveRight(direction.x * speed * delta);
+      controls.moveForward(
+        direction.z * speed * delta
+      );
+
+      controls.moveRight(
+        direction.x * speed * delta
+      );
     }
 
-    // Keep the explorer inside the archive
+    // WORLD BOUNDARIES
     camera.position.x = THREE.MathUtils.clamp(
       camera.position.x,
       -17,
@@ -257,26 +315,39 @@ function animate() {
     camera.position.y = 2;
   }
 
+  // ANIMATE GOLDEN MARKER
   const marker = scene.getObjectByName("goldenMarker");
 
   if (marker) {
+
     marker.rotation.y = elapsed * 0.5;
     marker.rotation.z = Math.sin(elapsed) * 0.1;
-    marker.position.y = 2 + Math.sin(elapsed * 1.5) * 0.2;
+
+    marker.position.y =
+      2 + Math.sin(elapsed * 1.5) * 0.2;
   }
 
   renderer.render(scene, camera);
 }
 
-// Window resizing
+
+// RESIZE GAME WINDOW
 window.addEventListener("resize", () => {
+
   if (!camera || !renderer) return;
 
-  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.aspect =
+    window.innerWidth / window.innerHeight;
+
   camera.updateProjectionMatrix();
 
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
 });
 
+
+// START THE GAME
 createWorld();
 
